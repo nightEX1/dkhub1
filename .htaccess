@@ -1,0 +1,28 @@
+# ---- DKHUB Studio: URL สะอาด (/home แทน home.php) และป้องกันไฟล์ลับ ----
+Options -Indexes
+DirectoryIndex index.php home.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# ตัด / ท้ายของ URL ที่ไม่ใช่โฟลเดอร์ (เช่น /admin/ → /admin) กันลิงก์ CSS/JS/AJAX แบบสัมพัทธ์เพี้ยน
+RewriteCond %{REQUEST_METHOD} GET
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)/+$ /$1 [R=301,L]
+
+# เข้า URL แบบ home.php ด้วย GET ตรงๆ → เปลี่ยนเป็น /home (เฉพาะหน้าระดับบนสุด ไม่กระทบ services/*.php และ POST)
+RewriteCond %{REQUEST_METHOD} GET
+RewriteCond %{THE_REQUEST} \s/+([A-Za-z0-9_-]+)\.php[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L,NE]
+
+# /home → home.php (เฉพาะเมื่อมีไฟล์นั้นอยู่จริง)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^([A-Za-z0-9_-]+)/?$ $1.php [L]
+</IfModule>
+
+# ป้องกันไฟล์ฐานข้อมูล/ลอก/สำรองข้อมูล (wheel_data.json ยังเปิดได้ตามปกติ)
+<FilesMatch "\.(sql|bak|log|sqlite|env|ini)$">
+    Require all denied
+</FilesMatch>

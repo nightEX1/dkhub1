@@ -1,0 +1,13 @@
+/config/secrets.php
+/database/*.sql
+/data/*.json
+/data/.razex_tx.lock
+/data/slips/
+/uploads/*
+!/uploads/.htaccess
+!/uploads/media/
+/uploads/media/*
+!/uploads/media/.htaccess
+!/uploads/slips/
+/uploads/slips/*
+!/uploads/slips/.htaccess
